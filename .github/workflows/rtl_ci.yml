@@ -1,0 +1,32 @@
+name: RTL Synthesis & Testbench CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Install Icarus Verilog
+        run: sudo apt-get install -y iverilog
+
+      - name: Compile & Run RTL Simulation
+        run: |
+          cd sim
+          make build
+          make run
+
+      - name: Verify SV Assertions & Logs
+        run: |
+          cd sim
+          if grep -q "ERROR" vvp.log; then
+            echo "Security Breach or Functional Error Detected!"
+            exit 1
+          fi
+          echo "RTL Simulation Passed."
