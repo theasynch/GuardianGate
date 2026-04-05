@@ -18,9 +18,14 @@ module guardian_fsm #(
     output reg timer_trigger
 );
 
-    // Diagnostic Boot Log
+    reg [3:0] current_state, next_state;
+    reg [1:0] tamper_cnt;
+
+    // Diagnostic Boot Log & Initialization
     initial begin
         $display("[FSM] SYSTEM BOOT - Security Controller Active");
+        current_state = IDLE;
+        tamper_cnt = 2'b00;
     end
 
 

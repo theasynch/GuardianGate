@@ -14,6 +14,13 @@ module debouncer #(
     reg [19:0] counter;
     reg state;
 
+    initial begin
+        sync_reg = 2'b11;
+        counter = 20'h0;
+        state = 1'b1;
+        clean_out = 1'b1;
+    end
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             sync_reg <= 2'b11;

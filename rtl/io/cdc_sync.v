@@ -10,6 +10,8 @@ module cdc_sync (
 
     reg [1:0] sync_reg;
 
+    initial sync_reg = 2'b11;
+
     assign sync_out = sync_reg[1];
 
     always @(posedge clk or negedge rst_n) begin

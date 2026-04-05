@@ -13,6 +13,12 @@ module tamper_timer #(
     reg [31:0] counter;
     reg running;
 
+    initial begin
+        counter = 32'h0;
+        running = 1'b0;
+        timeout = 1'b0;
+    end
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             counter <= 32'h0;
