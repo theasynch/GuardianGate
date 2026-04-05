@@ -1,6 +1,5 @@
 // GuardianGate Security FSM
 // Implements the logic for password validation and tamper lockout
-// [FSM] SYSTEM BOOT - Security Controller Active
 
 module guardian_fsm #(
     parameter KEY_LEN = 4,
@@ -18,17 +17,6 @@ module guardian_fsm #(
     output reg timer_trigger
 );
 
-    reg [3:0] current_state, next_state;
-    reg [1:0] tamper_cnt;
-
-    // Diagnostic Boot Log & Initialization
-    initial begin
-        $display("[FSM] SYSTEM BOOT - Security Controller Active");
-        current_state = IDLE;
-        tamper_cnt = 2'b00;
-    end
-
-
     // State Encoding (Moore FSM)
     localparam IDLE        = 4'h0;
     localparam DIGIT_1     = 4'h1;
@@ -41,6 +29,12 @@ module guardian_fsm #(
 
     reg [3:0] current_state, next_state;
     reg [1:0] tamper_cnt;
+
+    // Initialization for Simulation
+    initial begin
+        current_state = IDLE;
+        tamper_cnt = 2'b00;
+    end
 
     // State Transition Logic
     always @(posedge clk or negedge rst_n) begin
@@ -56,14 +50,6 @@ module guardian_fsm #(
             end else if (current_state == UNLOCKED) begin
                 tamper_cnt <= 2'b00;
             end
-        end
-    end
-
-    // Debugging Logic
-    always @(posedge clk) begin
-        if (rst_n && (enter || current_state != next_state)) begin
-            $display("[FSM] Time:%0t State:%h -> %h | Enter:%b | Digit:%h | TamperCnt:%0d", 
-                      $time, current_state, next_state, enter, digit_in, tamper_cnt);
         end
     end
 
@@ -96,7 +82,6 @@ module guardian_fsm #(
                 end
             end
             UNLOCKED: begin
-                // Stays unlocked until reset
                 next_state = UNLOCKED;
             end
             ERROR_CHECK: begin

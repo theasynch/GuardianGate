@@ -1,5 +1,5 @@
 // GuardianGate SystemVerilog Testbench
-// Implements Directed Testing, Brute-Force Simulation, and SVA
+// Implements Directed Testing, Brute-Force Simulation, and Verification
 
 `timescale 1ns/1ps
 
@@ -8,7 +8,7 @@ module tb_guardian_top;
     // Parameters
     parameter KEY_LEN = 4;
     parameter [15:0] SECRET_KEY = 16'hA529;
-    parameter LOCKOUT_DURATION = 32'd1000; // Shorter for simulation
+    parameter LOCKOUT_DURATION = 32'd1000;
 
     // DUT Signals
     logic clk;
@@ -25,7 +25,7 @@ module tb_guardian_top;
         .KEY_LEN(KEY_LEN),
         .SECRET_KEY(SECRET_KEY),
         .LOCKOUT_DURATION(LOCKOUT_DURATION),
-        .DEBOUNCE_COUNT(20'd5) // Small count for simulation
+        .DEBOUNCE_COUNT(20'd5)
     ) dut (
         .clk(clk),
         .rst_n(rst_n),
@@ -45,7 +45,7 @@ module tb_guardian_top;
     task pulse_enter();
         begin
             enter_n = 0;
-            #100; // Long enough for debouncer (default count is 20'hFFFFF, but let's override for SIM)
+            #100;
             enter_n = 1;
             #100;
         end
@@ -62,24 +62,17 @@ module tb_guardian_top;
         end
     endtask
 
-    // SystemVerilog Assertions (Emulated for Icarus Verilog compatibility)
-    // 1. Solenoid never high during lockout
+    // Assertions
     always @(posedge clk) begin
         if (rst_n && lockout_led && solenoid_relay) begin
             $error("SECURITY BREACH: Solenoid active during lockout!");
         end
     end
 
-    // 2. Lockout must activate after 3 failed attempts
-    // (This requires monitoring internal state or using a counter in TB)
-
     // Test Sequence
     initial begin
         $dumpfile("dump.vcd");
         $dumpvars(0, tb_guardian_top);
-
-        $monitor("[MONITOR] Time:%0t | Rst:%b | State:%h | Pulse:%b | Lockout:%b | Unlock:%b", 
-                  $time, dut.clean_rst_n, dut.fsm_inst.current_state, dut.enter_pulse, lockout_led, unlock_led);
 
         // Reset
         rst_n = 0;
@@ -100,7 +93,7 @@ module tb_guardian_top;
         // Test 3: Wrong Key 3 (Should trigger lockout)
         enter_key(16'h90AB);
         #100;
-        #20; // Moore Delay
+        #20;
 
         if (lockout_led === 1'b1) $display("SUCCESS: Lockout activated after 3 failed attempts.");
         else $error("FAILURE: Lockout did not activate!");
@@ -113,7 +106,7 @@ module tb_guardian_top;
         // Test 4: Correct Key (Golden Path)
         enter_key(SECRET_KEY);
         #200;
-        #20; // Moore Delay
+        #20;
 
         if (unlock_led === 1'b1 && solenoid_relay === 1'b1) $display("SUCCESS: Vault Unlocked with correct key.");
         else $error("FAILURE: Vault did not unlock!");
