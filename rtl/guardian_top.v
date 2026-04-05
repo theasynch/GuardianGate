@@ -4,7 +4,8 @@
 module guardian_top #(
     parameter KEY_LEN = 4,
     parameter [15:0] SECRET_KEY = 16'hA529,
-    parameter LOCKOUT_DURATION = 32'd1_000_000_000 // 10s @ 100MHz
+    parameter LOCKOUT_DURATION = 32'd1_000_000_000, // 10s @ 100MHz
+    parameter [19:0] DEBOUNCE_COUNT = 20'hFFFFF    // Default ~10ms @ 100MHz
 ) (
     input clk,
     input rst_n,           // Physical Reset Button
@@ -34,7 +35,9 @@ module guardian_top #(
         .sync_out(sync_rst_n)
     );
 
-    debouncer rst_deb (
+    debouncer #(
+        .COUNT_MAX(DEBOUNCE_COUNT)
+    ) rst_deb (
         .clk(clk),
         .rst_n(1'b1),
         .noisy_in(sync_rst_n),
@@ -49,7 +52,9 @@ module guardian_top #(
         .sync_out(sync_enter_n)
     );
 
-    debouncer enter_deb (
+    debouncer #(
+        .COUNT_MAX(DEBOUNCE_COUNT)
+    ) enter_deb (
         .clk(clk),
         .rst_n(clean_rst_n),
         .noisy_in(sync_enter_n),

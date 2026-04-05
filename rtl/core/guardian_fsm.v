@@ -18,18 +18,16 @@ module guardian_fsm #(
 );
 
     // State Encoding (Moore FSM)
-    typedef enum reg [3:0] {
-        IDLE        = 4'h0,
-        DIGIT_1     = 4'h1,
-        DIGIT_2     = 4'h2,
-        DIGIT_3     = 4'h3,
-        DIGIT_4     = 4'h4,
-        UNLOCKED    = 4'h5,
-        ERROR_CHECK = 4'h6,
-        LOCKOUT     = 4'h7
-    } state_t;
+    localparam IDLE        = 4'h0;
+    localparam DIGIT_1     = 4'h1;
+    localparam DIGIT_2     = 4'h2;
+    localparam DIGIT_3     = 4'h3;
+    localparam DIGIT_4     = 4'h4;
+    localparam UNLOCKED    = 4'h5;
+    localparam ERROR_CHECK = 4'h6;
+    localparam LOCKOUT     = 4'h7;
 
-    state_t current_state, next_state;
+    reg [3:0] current_state, next_state;
     reg [1:0] tamper_cnt;
 
     // State Transition Logic

@@ -24,7 +24,8 @@ module tb_guardian_top;
     guardian_top #(
         .KEY_LEN(KEY_LEN),
         .SECRET_KEY(SECRET_KEY),
-        .LOCKOUT_DURATION(LOCKOUT_DURATION)
+        .LOCKOUT_DURATION(LOCKOUT_DURATION),
+        .DEBOUNCE_COUNT(20'd5) // Small count for simulation
     ) dut (
         .clk(clk),
         .rst_n(rst_n),
@@ -61,13 +62,13 @@ module tb_guardian_top;
         end
     endtask
 
-    // SystemVerilog Assertions (SVA)
+    // SystemVerilog Assertions (Emulated for Icarus Verilog compatibility)
     // 1. Solenoid never high during lockout
-    property p_lockout_solenoid_off;
-        @(posedge clk) disable iff (!rst_n)
-        lockout_led |-> !solenoid_relay;
-    endproperty
-    assert property (p_lockout_solenoid_off) else $error("SECURITY BREACH: Solenoid active during lockout!");
+    always @(posedge clk) begin
+        if (rst_n && lockout_led && solenoid_relay) begin
+            $error("SECURITY BREACH: Solenoid active during lockout!");
+        end
+    end
 
     // 2. Lockout must activate after 3 failed attempts
     // (This requires monitoring internal state or using a counter in TB)
