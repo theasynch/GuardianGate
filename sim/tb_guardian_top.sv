@@ -78,6 +78,9 @@ module tb_guardian_top;
         $dumpfile("dump.vcd");
         $dumpvars(0, tb_guardian_top);
 
+        $monitor("[MONITOR] Time:%0t | Rst:%b | State:%h | Pulse:%b | Lockout:%b | Unlock:%b", 
+                  $time, dut.clean_rst_n, dut.fsm_inst.current_state, dut.enter_pulse, lockout_led, unlock_led);
+
         // Reset
         rst_n = 0;
         enter_n = 1;
@@ -97,6 +100,7 @@ module tb_guardian_top;
         // Test 3: Wrong Key 3 (Should trigger lockout)
         enter_key(16'h90AB);
         #100;
+        #20; // Moore Delay
 
         if (lockout_led === 1'b1) $display("SUCCESS: Lockout activated after 3 failed attempts.");
         else $error("FAILURE: Lockout did not activate!");
@@ -109,6 +113,7 @@ module tb_guardian_top;
         // Test 4: Correct Key (Golden Path)
         enter_key(SECRET_KEY);
         #200;
+        #20; // Moore Delay
 
         if (unlock_led === 1'b1 && solenoid_relay === 1'b1) $display("SUCCESS: Vault Unlocked with correct key.");
         else $error("FAILURE: Vault did not unlock!");

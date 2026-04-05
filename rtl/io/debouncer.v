@@ -16,10 +16,10 @@ module debouncer #(
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            sync_reg <= 2'b00;
+            sync_reg <= 2'b11;
             counter <= 20'h0;
-            state <= 1'b0;
-            clean_out <= 1'b0;
+            state <= 1'b1;
+            clean_out <= 1'b1;
         end else begin
             // Synchronize input
             sync_reg <= {sync_reg[0], noisy_in};

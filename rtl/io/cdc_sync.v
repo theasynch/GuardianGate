@@ -14,7 +14,7 @@ module cdc_sync (
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            sync_reg <= 2'b00;
+            sync_reg <= 2'b11;
         end else begin
             sync_reg <= {sync_reg[0], async_in};
         end
